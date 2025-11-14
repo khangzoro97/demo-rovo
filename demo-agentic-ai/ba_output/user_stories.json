@@ -1,0 +1,180 @@
+{
+  "project": "TaskMaster To-Do List",
+  "generated_by": "BA Agent",
+  "timestamp": "2024-01-15T10:00:00Z",
+  "epics": [
+    {
+      "id": "EPIC-001",
+      "title": "User Authentication",
+      "description": "Quản lý xác thực và phân quyền người dùng",
+      "priority": "HIGH",
+      "user_stories": [
+        {
+          "id": "US-001",
+          "title": "Đăng ký tài khoản",
+          "description": "Là người dùng mới, tôi muốn tạo tài khoản để sử dụng ứng dụng",
+          "acceptance_criteria": [
+            "Email phải là định dạng hợp lệ",
+            "Password tối thiểu 8 ký tự, có chữ hoa, chữ thường, số",
+            "Xác nhận password phải khớp",
+            "Email không được trùng với tài khoản đã có",
+            "Hiển thị thông báo thành công sau khi đăng ký"
+          ],
+          "story_points": 5,
+          "priority": "HIGH"
+        },
+        {
+          "id": "US-002",
+          "title": "Đăng nhập hệ thống",
+          "description": "Là người dùng đã có tài khoản, tôi muốn đăng nhập để truy cập nhiệm vụ",
+          "acceptance_criteria": [
+            "Đăng nhập với email/password chính xác",
+            "Hiển thị thông báo lỗi nếu thông tin sai",
+            "Chuyển hướng đến dashboard sau khi đăng nhập thành công",
+            "Option 'Remember me' để duy trì phiên đăng nhập",
+            "Link 'Forgot password' để reset mật khẩu"
+          ],
+          "story_points": 3,
+          "priority": "HIGH"
+        },
+        {
+          "id": "US-003",
+          "title": "Đăng xuất hệ thống", 
+          "description": "Là người dùng đã đăng nhập, tôi muốn đăng xuất an toàn",
+          "acceptance_criteria": [
+            "Button đăng xuất hiển thị rõ ràng",
+            "Xóa token khỏi localStorage",
+            "Chuyển hướng về trang login",
+            "Session invalidated trên server"
+          ],
+          "story_points": 2,
+          "priority": "MEDIUM"
+        }
+      ]
+    },
+    {
+      "id": "EPIC-002", 
+      "title": "Task Management",
+      "description": "Quản lý nhiệm vụ cơ bản (CRUD operations)",
+      "priority": "HIGH",
+      "user_stories": [
+        {
+          "id": "US-004",
+          "title": "Tạo nhiệm vụ mới",
+          "description": "Là người dùng, tôi muốn tạo nhiệm vụ mới để theo dõi công việc",
+          "acceptance_criteria": [
+            "Tiêu đề nhiệm vụ là bắt buộc (tối đa 100 ký tự)",
+            "Mô tả là tùy chọn (tối đa 500 ký tự)",
+            "Có thể set độ ưu tiên (High/Medium/Low)",
+            "Có thể set deadline (tùy chọn)",
+            "Nhiệm vụ mới tự động có status 'Pending'",
+            "Hiển thị ngay trong danh sách sau khi tạo"
+          ],
+          "story_points": 5,
+          "priority": "HIGH"
+        },
+        {
+          "id": "US-005",
+          "title": "Xem danh sách nhiệm vụ",
+          "description": "Là người dùng, tôi muốn xem tất cả nhiệm vụ để có cái nhìn tổng quan",
+          "acceptance_criteria": [
+            "Hiển thị danh sách tất cả nhiệm vụ của user",
+            "Mỗi nhiệm vụ hiển thị: tiêu đề, trạng thái, độ ưu tiên, deadline",
+            "Nhiệm vụ completed có style khác biệt (strikethrough)",
+            "Sắp xếp mặc định theo thời gian tạo (mới nhất trước)",
+            "Pagination nếu có > 20 nhiệm vụ"
+          ],
+          "story_points": 3,
+          "priority": "HIGH"
+        },
+        {
+          "id": "US-006", 
+          "title": "Sửa nhiệm vụ",
+          "description": "Là người dùng, tôi muốn sửa thông tin nhiệm vụ để cập nhật nội dung",
+          "acceptance_criteria": [
+            "Click vào nhiệm vụ để mở form edit",
+            "Có thể sửa: tiêu đề, mô tả, độ ưu tiên, deadline", 
+            "Button 'Save' và 'Cancel'",
+            "Validation giống như tạo mới",
+            "Cập nhật ngay trong danh sách sau khi save"
+          ],
+          "story_points": 5,
+          "priority": "MEDIUM"
+        },
+        {
+          "id": "US-007",
+          "title": "Xóa nhiệm vụ",
+          "description": "Là người dùng, tôi muốn xóa nhiệm vụ không cần thiết",
+          "acceptance_criteria": [
+            "Button 'Delete' trên mỗi nhiệm vụ", 
+            "Hiển thị confirmation dialog trước khi xóa",
+            "Xóa vĩnh viễn khỏi database",
+            "Hiển thị thông báo xóa thành công",
+            "Cập nhật danh sách ngay lập tức"
+          ],
+          "story_points": 3,
+          "priority": "MEDIUM"
+        },
+        {
+          "id": "US-008",
+          "title": "Đánh dấu hoàn thành",
+          "description": "Là người dùng, tôi muốn đánh dấu nhiệm vụ hoàn thành để theo dõi tiến độ",
+          "acceptance_criteria": [
+            "Checkbox để toggle status completed/pending",
+            "Visual feedback ngay lập tức (strikethrough text)",
+            "Cập nhật timestamp khi mark completed", 
+            "Có thể un-check để chuyển về pending",
+            "Filter hoạt động chính xác theo status"
+          ],
+          "story_points": 3,
+          "priority": "HIGH"
+        }
+      ]
+    },
+    {
+      "id": "EPIC-003",
+      "title": "Task Organization", 
+      "description": "Tổ chức và lọc nhiệm vụ hiệu quả",
+      "priority": "MEDIUM",
+      "user_stories": [
+        {
+          "id": "US-009",
+          "title": "Lọc nhiệm vụ theo trạng thái",
+          "description": "Là người dùng, tôi muốn lọc nhiệm vụ để tập trung vào việc cần làm",
+          "acceptance_criteria": [
+            "Tabs: All / Pending / Completed",
+            "Default hiển thị All tasks",
+            "Click tab để filter ngay lập tức", 
+            "Hiển thị số lượng tasks cho mỗi category",
+            "Maintain filter khi reload page"
+          ],
+          "story_points": 3,
+          "priority": "MEDIUM"
+        },
+        {
+          "id": "US-010",
+          "title": "Sắp xếp nhiệm vụ",
+          "description": "Là người dùng, tôi muốn sắp xếp nhiệm vụ theo tiêu chí khác nhau",
+          "acceptance_criteria": [
+            "Dropdown để chọn sort by: Created Date, Due Date, Priority, Title",
+            "Sort order: Ascending/Descending",
+            "Default sort: Created Date (newest first)",
+            "Maintain sort preference khi navigate",
+            "Combine được với filter"
+          ],
+          "story_points": 3,
+          "priority": "LOW"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total_epics": 3,
+    "total_user_stories": 9, 
+    "total_story_points": 31,
+    "high_priority_stories": 5,
+    "medium_priority_stories": 3,
+    "low_priority_stories": 1
+  },
+  "next_phase": "Development Phase - Transfer to Dev Agent"
+}
