@@ -1,0 +1,650 @@
+openapi: 3.0.3
+info:
+  title: TaskMaster API
+  description: To-Do List Application API Specification
+  version: 1.0.0
+  contact:
+    name: BA Agent
+    email: ba@taskmaster.app
+  
+servers:
+  - url: http://localhost:8080/api
+    description: Local development server
+  - url: https://api.taskmaster.app
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+paths:
+  # Authentication Endpoints
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Đăng ký tài khoản mới
+      description: Tạo tài khoản người dùng mới với email và password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              email: "user@example.com"
+              password: "Password123!"
+              confirmPassword: "Password123!"
+              fullName: "Nguyen Van A"
+      responses:
+        '201':
+          description: Đăng ký thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Email đã tồn tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Đăng nhập hệ thống
+      description: Xác thực người dùng và trả về JWT token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              email: "user@example.com"
+              password: "Password123!"
+              rememberMe: true
+      responses:
+        '200':
+          description: Đăng nhập thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Email hoặc password không chính xác
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentication
+      summary: Đăng xuất hệ thống
+      description: Invalidate JWT token và đăng xuất người dùng
+      responses:
+        '200':
+          description: Đăng xuất thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Đăng xuất thành công"
+
+  /auth/forgot-password:
+    post:
+      tags:
+        - Authentication
+      summary: Quên mật khẩu
+      description: Gửi email reset password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  example: "user@example.com"
+      responses:
+        '200':
+          description: Email reset đã được gửi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Email reset password đã được gửi"
+
+  # Task Management Endpoints
+  /tasks:
+    get:
+      tags:
+        - Tasks
+      summary: Lấy danh sách nhiệm vụ
+      description: Trả về danh sách nhiệm vụ của người dùng hiện tại
+      parameters:
+        - name: status
+          in: query
+          description: Lọc theo trạng thái nhiệm vụ
+          schema:
+            type: string
+            enum: [PENDING, COMPLETED]
+        - name: priority
+          in: query
+          description: Lọc theo độ ưu tiên
+          schema:
+            type: string
+            enum: [HIGH, MEDIUM, LOW]
+        - name: page
+          in: query
+          description: Số trang (bắt đầu từ 0)
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          description: Số items per page
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: sortBy
+          in: query
+          description: Sắp xếp theo field
+          schema:
+            type: string
+            enum: [createdAt, dueDate, priority, title]
+            default: createdAt
+        - name: sortDir
+          in: query
+          description: Hướng sắp xếp
+          schema:
+            type: string
+            enum: [asc, desc]
+            default: desc
+      responses:
+        '200':
+          description: Danh sách nhiệm vụ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskListResponse'
+
+    post:
+      tags:
+        - Tasks
+      summary: Tạo nhiệm vụ mới
+      description: Tạo một nhiệm vụ mới cho người dùng hiện tại
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            example:
+              title: "Hoàn thành báo cáo tháng"
+              description: "Viết báo cáo tổng kết công việc tháng 12"
+              priority: "HIGH"
+              dueDate: "2024-01-31T23:59:59Z"
+      responses:
+        '201':
+          description: Nhiệm vụ được tạo thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '400':
+          description: Dữ liệu đầu vào không hợp lệ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tasks/{taskId}:
+    get:
+      tags:
+        - Tasks
+      summary: Lấy thông tin chi tiết nhiệm vụ
+      description: Trả về thông tin chi tiết của một nhiệm vụ
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: ID của nhiệm vụ
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Thông tin nhiệm vụ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '404':
+          description: Không tìm thấy nhiệm vụ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Tasks
+      summary: Cập nhật nhiệm vụ
+      description: Cập nhật thông tin của một nhiệm vụ
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: ID của nhiệm vụ
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+            example:
+              title: "Hoàn thành báo cáo tháng (Updated)"
+              description: "Viết báo cáo tổng kết và phân tích xu hướng"
+              priority: "MEDIUM"
+              status: "PENDING"
+              dueDate: "2024-02-01T23:59:59Z"
+      responses:
+        '200':
+          description: Nhiệm vụ được cập nhật thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+        '404':
+          description: Không tìm thấy nhiệm vụ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Tasks
+      summary: Xóa nhiệm vụ
+      description: Xóa vĩnh viễn một nhiệm vụ
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: ID của nhiệm vụ
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '200':
+          description: Xóa nhiệm vụ thành công
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  message:
+                    type: string
+                    example: "Nhiệm vụ đã được xóa thành công"
+        '404':
+          description: Không tìm thấy nhiệm vụ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tasks/{taskId}/status:
+    patch:
+      tags:
+        - Tasks
+      summary: Cập nhật trạng thái nhiệm vụ
+      description: Đánh dấu nhiệm vụ hoàn thành hoặc chưa hoàn thành
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          description: ID của nhiệm vụ
+          schema:
+            type: integer
+            format: int64
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [PENDING, COMPLETED]
+                  example: "COMPLETED"
+      responses:
+        '200':
+          description: Cập nhật trạng thái thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+
+  # User Profile Endpoints
+  /user/profile:
+    get:
+      tags:
+        - User
+      summary: Lấy thông tin profile
+      description: Trả về thông tin profile của người dùng hiện tại
+      responses:
+        '200':
+          description: Thông tin profile
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+
+    put:
+      tags:
+        - User
+      summary: Cập nhật profile
+      description: Cập nhật thông tin profile người dùng
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName:
+                  type: string
+                  maxLength: 255
+                  example: "Nguyen Van B"
+      responses:
+        '200':
+          description: Cập nhật profile thành công
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Request Schemas
+    RegisterRequest:
+      type: object
+      required:
+        - email
+        - password
+        - confirmPassword
+        - fullName
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 255
+          example: "user@example.com"
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+          pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$"
+          example: "Password123!"
+        confirmPassword:
+          type: string
+          example: "Password123!"
+        fullName:
+          type: string
+          maxLength: 255
+          example: "Nguyen Van A"
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: "user@example.com"
+        password:
+          type: string
+          example: "Password123!"
+        rememberMe:
+          type: boolean
+          default: false
+          example: true
+
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+          maxLength: 100
+          example: "Hoàn thành báo cáo tháng"
+        description:
+          type: string
+          maxLength: 500
+          example: "Viết báo cáo tổng kết công việc tháng 12"
+        priority:
+          type: string
+          enum: [HIGH, MEDIUM, LOW]
+          default: MEDIUM
+          example: "HIGH"
+        dueDate:
+          type: string
+          format: date-time
+          example: "2024-01-31T23:59:59Z"
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 100
+          example: "Hoàn thành báo cáo tháng"
+        description:
+          type: string
+          maxLength: 500
+          example: "Viết báo cáo tổng kết công việc tháng 12"
+        priority:
+          type: string
+          enum: [HIGH, MEDIUM, LOW]
+          example: "MEDIUM"
+        status:
+          type: string
+          enum: [PENDING, COMPLETED]
+          example: "PENDING"
+        dueDate:
+          type: string
+          format: date-time
+          example: "2024-01-31T23:59:59Z"
+
+    # Response Schemas
+    AuthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        message:
+          type: string
+          example: "Đăng nhập thành công"
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user:
+          $ref: '#/components/schemas/UserResponse'
+
+    TaskResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        task:
+          $ref: '#/components/schemas/TaskDto'
+
+    TaskListResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        tasks:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaskDto'
+        pagination:
+          $ref: '#/components/schemas/PaginationInfo'
+
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        email:
+          type: string
+          format: email
+          example: "user@example.com"
+        fullName:
+          type: string
+          example: "Nguyen Van A"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2024-01-01T00:00:00Z"
+        lastLogin:
+          type: string
+          format: date-time
+          example: "2024-01-15T08:30:00Z"
+
+    TaskDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        title:
+          type: string
+          example: "Hoàn thành báo cáo tháng"
+        description:
+          type: string
+          example: "Viết báo cáo tổng kết công việc tháng 12"
+        status:
+          type: string
+          enum: [PENDING, COMPLETED]
+          example: "PENDING"
+        priority:
+          type: string
+          enum: [HIGH, MEDIUM, LOW]
+          example: "HIGH"
+        dueDate:
+          type: string
+          format: date-time
+          example: "2024-01-31T23:59:59Z"
+        createdAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+        updatedAt:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
+        completedAt:
+          type: string
+          format: date-time
+          nullable: true
+          example: null
+
+    PaginationInfo:
+      type: object
+      properties:
+        currentPage:
+          type: integer
+          example: 0
+        totalPages:
+          type: integer
+          example: 5
+        totalItems:
+          type: integer
+          example: 100
+        pageSize:
+          type: integer
+          example: 20
+        hasNext:
+          type: boolean
+          example: true
+        hasPrevious:
+          type: boolean
+          example: false
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        message:
+          type: string
+          example: "Dữ liệu đầu vào không hợp lệ"
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                example: "email"
+              message:
+                type: string
+                example: "Email không đúng định dạng"
+        timestamp:
+          type: string
+          format: date-time
+          example: "2024-01-15T10:30:00Z"
